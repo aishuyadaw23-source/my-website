@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuizArena — Topic Quiz & Multiplayer Challenge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-orb bg-orb-1"></div>
+  <div class="bg-orb bg-orb-2"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand" id="brandHome" role="button" tabindex="0">
+        <span class="brand-badge">⚡</span>
+        <div>
+          <div class="brand-title">QuizArena</div>
+          <div class="brand-sub">Topic Generator &amp; Live Challenge</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span id="roomPill" class="room-pill hidden">Room: <strong id="roomPillCode"></strong></span>
+        <button id="leaveBtn" class="btn btn-ghost btn-sm hidden" type="button">Exit</button>
+      </div>
+    </header>
+
+    <div id="toast" class="toast hidden" role="alert"></div>
+
+    <!-- VIEW 1: HOME (CREATE OR JOIN) -->
+    <main id="viewHome" class="view active">
+      <section class="hero">
+        <h1>Turn any topic into a <span class="gradient-text">live quiz battle</span></h1>
+        <p>Enter any subject, challenge friends with a room code, or test yourself solo with full score breakdowns and answer explanations.</p>
+      </section>
+
+      <section class="profile-bar card">
+        <div class="profile-fields">
+          <div class="field grow">
+            <label for="playerNameInput">Your Display Name</label>
+            <input id="playerNameInput" type="text" maxlength="24" placeholder="Enter your name (e.g. Alex)" value="" />
+          </div>
+          <div class="field">
+            <label>Avatar</label>
+            <div class="avatar-picker" id="avatarPicker">
+              <button type="button" class="avatar-btn active" data-avatar="🚀">🚀</button>
+              <button type="button" class="avatar-btn" data-avatar="⚡">⚡</button>
+              <button type="button" class="avatar-btn" data-avatar="🧠">🧠</button>
+              <button type="button" class="avatar-btn" data-avatar="🦊">🦊</button>
+              <button type="button" class="avatar-btn" data-avatar="👾">👾</button>
+              <button type="button" class="avatar-btn" data-avatar="🏆">🏆</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="home-grid">
+        <!-- Create Quiz Card -->
+        <section class="card create-card">
+          <div class="card-header">
+            <h2>Generate a Quiz</h2>
+            <span class="badge badge-accent">Host / Solo</span>
+          </div>
+
+          <form id="createForm" class="stack">
+            <div class="field">
+              <label for="topicInput">Quiz Topic</label>
+              <input id="topicInput" type="text" required maxlength="100" placeholder="e.g. Space Exploration, Python Decorators, World War II..." />
+              <div class="topic-chips" id="topicChips">
+                <button type="button" class="chip" data-topic="Space Exploration">Space Exploration</button>
+                <button type="button" class="chip" data-topic="Python Programming">Python Programming</button>
+                <button type="button" class="chip" data-topic="World History">World History</button>
+                <button type="button" class="chip" data-topic="Human Biology">Human Biology</button>
+                <button type="button" class="chip" data-topic="Movies & Cinema">Movies &amp; Cinema</button>
+              </div>
+            </div>
+
+            <div class="row-3">
+              <div class="field">
+                <label for="modeSelect">Mode</label>
+                <select id="modeSelect">
+                  <option value="multiplayer">Multiplayer Challenge</option>
+                  <option value="solo">Solo Practice</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="difficultySelect">Difficulty</label>
+                <select id="difficultySelect">
+                  <option value="easy">Easy</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="hard">Hard</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="countSelect">Questions</label>
+                <select id="countSelect">
+                  <option value="5" selected>5 Questions</option>
+                  <option value="8">8 Questions</option>
+                  <option value="10">10 Questions</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row-2">
+              <div class="field">
+                <label for="timerSelect">Time per Question</label>
+                <select id="timerSelect">
+                  <option value="15">15 seconds</option>
+                  <option value="20" selected>20 seconds</option>
+                  <option value="30">30 seconds</option>
+                  <option value="0">Untimed</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="apiKeyInput">Gemini API Key <span class="muted">(Optional)</span></label>
+                <input id="apiKeyInput" type="password" placeholder="Uses free smart generator if blank" autocomplete="off" />
+              </div>
+            </div>
+
+            <button id="createBtn" class="btn btn-primary btn-lg" type="submit">
+              Create Quiz Challenge
+            </button>
+          </form>
+        </section>
+
+        <!-- Join Challenge Card -->
+        <section class="card join-card">
+          <div class="card-header">
+            <h2>Join a Challenge</h2>
+            <span class="badge badge-purple">Multiplayer</span>
+          </div>
+          <p class="card-desc">Got a room code or invite link from a friend? Enter the 6-character code below to compete head-to-head in real time.</p>
+
+          <form id="joinForm" class="stack">
+            <div class="field">
+              <label for="roomCodeInput">Room Code</label>
+              <input id="roomCodeInput" class="code-input" type="text" maxlength="6" placeholder="A7K9M2" required />
+            </div>
+            <button id="joinBtn" class="btn btn-secondary btn-lg" type="submit">
+              Join Challenge Room
+            </button>
+          </form>
+
+          <div class="how-it-works">
+            <h3>How Challenges Work</h3>
+            <ul>
+              <li><span>⚡</span> Faster correct answers earn speed &amp; streak bonuses.</li>
+              <li><span>📊</span> Live leaderboard updates after every single question.</li>
+              <li><span>✅</span> Full score summary &amp; correct answers shown for wrong picks.</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- VIEW 2: MULTIPLAYER LOBBY -->
+    <main id="viewLobby" class="view">
+      <div class="lobby-grid">
+        <section class="card lobby-info-card">
+          <div class="lobby-top">
+            <div>
+              <span class="badge badge-accent" id="lobbySourceBadge">Smart Generator</span>
+              <h2 id="lobbyTopicTitle" class="lobby-topic">Topic</h2>
+              <p class="muted" id="lobbyMeta"></p>
+            </div>
+          </div>
+
+          <div id="lobbyNotice" class="notice-banner hidden"></div>
+
+          <div class="room-code-box">
+            <div>
+              <div class="muted small">SHARE ROOM CODE</div>
+              <div id="lobbyRoomCode" class="big-code">------</div>
+            </div>
+            <div class="code-actions">
+              <button id="copyCodeBtn" class="btn btn-ghost" type="button">Copy Code</button>
+              <button id="copyLinkBtn" class="btn btn-secondary" type="button">Copy Invite Link</button>
+            </div>
+          </div>
+
+          <div id="hostLobbyControls" class="lobby-actions hidden">
+            <button id="startChallengeBtn" class="btn btn-primary btn-lg" type="button">
+              Start Challenge Now
+            </button>
+            <p class="muted small">Wait for friends to join, or start right away.</p>
+          </div>
+          <div id="guestLobbyWait" class="waiting-pill hidden">
+            <span class="pulse-dot"></span> Waiting for the host to start the challenge...
+          </div>
+        </section>
+
+        <section class="card players-card">
+          <div class="card-header">
+            <h3>Competitors (<span id="lobbyPlayerCount">1</span>)</h3>
+          </div>
+          <ul id="lobbyPlayerList" class="player-list"></ul>
+        </section>
+      </div>
+    </main>
+
+    <!-- VIEW 3: LIVE QUIZ ARENA -->
+    <main id="viewQuiz" class="view">
+      <div class="arena-hud card">
+        <div class="hud-item">
+          <span class="muted small">QUESTION</span>
+          <strong id="hudProgress">1 / 5</strong>
+        </div>
+        <div class="hud-timer-wrap">
+          <div class="hud-timer-row">
+            <span class="muted small">TIME LEFT</span>
+            <strong id="hudTimerText">20s</strong>
+          </div>
+          <div class="timer-track">
+            <div id="hudTimerBar" class="timer-fill"></div>
+          </div>
+        </div>
+        <div class="hud-item">
+          <span class="muted small">YOUR SCORE</span>
+          <strong id="hudScore" class="score-glow">0</strong>
+        </div>
+        <div class="hud-item">
+          <span class="muted small">STREAK</span>
+          <strong id="hudStreak">🔥 0</strong>
+        </div>
+      </div>
+
+      <div class="arena-layout">
+        <section class="card question-card">
+          <div class="question-meta">
+            <span class="badge badge-purple" id="arenaTopicBadge">Topic</span>
+            <span class="answered-counter" id="arenaAnsweredCounter">0 / 1 answered</span>
+          </div>
+
+          <h2 id="questionText" class="question-text">Loading question...</h2>
+
+          <div id="optionsGrid" class="options-grid"></div>
+
+          <div id="revealPanel" class="reveal-panel hidden">
+            <div id="revealBanner" class="reveal-banner"></div>
+            <p id="revealExplanation" class="reveal-explanation"></p>
+            <div class="reveal-actions">
+              <button id="nextQuestionBtn" class="btn btn-primary hidden" type="button">
+                Next Question →
+              </button>
+              <span id="guestNextWait" class="muted small hidden">Waiting for host to continue...</span>
+            </div>
+          </div>
+        </section>
+
+        <aside class="card live-standings-card">
+          <h3>Live Standings</h3>
+          <ul id="liveStandingsList" class="standings-list"></ul>
+        </aside>
+      </div>
+    </main>
+
+    <!-- VIEW 4: FINAL RESULTS & WRONG ANSWER REVIEW -->
+    <main id="viewResults" class="view">
+      <section class="card results-hero">
+        <div class="results-summary-grid">
+          <div class="final-score-card">
+            <span class="badge badge-accent">Challenge Complete</span>
+            <h2 id="resultsHeadline">Great Effort!</h2>
+            <p id="resultsTopicSub" class="muted"></p>
+            <div class="big-score-row">
+              <div>
+                <div class="muted small">FINAL SCORE</div>
+                <div id="finalScoreValue" class="big-score">0</div>
+              </div>
+              <div>
+                <div class="muted small">ACCURACY</div>
+                <div id="finalAccuracyValue" class="big-stat">0%</div>
+              </div>
+              <div>
+                <div class="muted small">CORRECT / WRONG</div>
+                <div id="finalRatioValue" class="big-stat">0 / 0</div>
+              </div>
+            </div>
+            <div class="results-actions">
+              <button id="rematchBtn" class="btn btn-primary hidden" type="button">Play Again (New Topic)</button>
+              <button id="newQuizHomeBtn" class="btn btn-secondary" type="button">Create / Join Another Quiz</button>
+            </div>
+          </div>
+
+          <div class="leaderboard-card">
+            <h3>Final Leaderboard</h3>
+            <ul id="finalLeaderboard" class="standings-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Rematch Modal/Drawer -->
+      <section id="rematchPanel" class="card rematch-panel hidden">
+        <h3>Start Another Round with Everyone in This Room</h3>
+        <form id="rematchForm" class="row-3">
+          <div class="field">
+            <label for="rematchTopic">New Topic</label>
+            <input id="rematchTopic" type="text" required placeholder="Enter next topic..." />
+          </div>
+          <div class="field">
+            <label for="rematchCount">Questions</label>
+            <select id="rematchCount">
+              <option value="5" selected>5 Questions</option>
+              <option value="8">8 Questions</option>
+              <option value="10">10 Questions</option>
+            </select>
+          </div>
+          <div class="field rematch-submit-wrap">
+            <button class="btn btn-primary" type="submit">Load Lobby</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card review-section">
+        <div class="review-header">
+          <div>
+            <h2>Answer Review &amp; Corrections</h2>
+            <p class="muted">Inspect the correct answers and explanations for every question you missed.</p>
+          </div>
+          <div class="review-tabs">
+            <button id="tabWrong" class="tab-btn active" type="button">Wrong Answers (<span id="wrongCountBadge">0</span>)</button>
+            <button id="tabAll" class="tab-btn" type="button">All Questions (<span id="allCountBadge">0</span>)</button>
+          </div>
+        </div>
+        <div id="reviewList" class="review-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
